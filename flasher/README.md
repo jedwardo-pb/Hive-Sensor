@@ -14,7 +14,7 @@ python3 -m venv ~/hive-env
 
 Open <http://localhost:8044>. Your user needs access to USB serial ports: `sudo usermod -aG dialout $USER`, then sign in again.
 
-**No firmware is included.** Put your own files in [`firmware/`](firmware/README.md). Without any, you can still read a board's ID and tag it.
+**No built firmware is included.** Build it from [`../firmware/`](../firmware/README.md) and put the files in [`firmware/`](firmware/README.md). Without any, you can still read a board's ID and tag it.
 
 ## Use it
 
@@ -37,7 +37,7 @@ It listens on this computer only and has no password.
 
 ## Schedule & OTA (optional)
 
-This tab talks to WiFi gateways whose firmware answers these requests on port 80:
+This tab talks to WiFi gateways (`firmware/wifi_hub_v3` and `wifi_hub_v4`), which answer these requests on port 80:
 
 | Request | What it does |
 |---|---|

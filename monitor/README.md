@@ -28,9 +28,20 @@ Your user needs access to USB serial ports: `sudo usermod -aG dialout $USER`, th
 
 On the page you can rename a device, comment on it, hide it (in this browser only) or remove it. **Remove deletes that device's stored readings.**
 
+### With a WiFi hub
+
+A WiFi hub sends its readings over the network. The bridge makes it look like a USB receiver to the logger:
+
+```sh
+python3 monitor/hub_bridge.py hub --listen 0.0.0.0:9458 --pty-link ~/hive-sensor-data/wifi-hub
+python3 monitor/hive_logger.py run --port ~/hive-sensor-data/wifi-hub
+```
+
+One hub per port. The connection has no password: use it on a network you trust.
+
 ### Keep it running
 
-Save as `~/.config/systemd/user/hive-logger.service`, then `systemctl --user enable --now hive-logger` and `loginctl enable-linger`. Do the same for `hive_dashboard.py`.
+Save as `~/.config/systemd/user/hive-logger.service`, then `systemctl --user enable --now hive-logger` and `loginctl enable-linger`. Do the same for `hive_dashboard.py`, and for `hub_bridge.py` if you use it.
 
 ```ini
 [Service]
@@ -59,7 +70,7 @@ With the app linked, sensors and hubs are sent to it every 5 minutes, sensors ta
 
 ## What the receiver must send
 
-Lines of text over USB serial at 115200 baud. The two example sketches in this repository send a simpler message (`T:…,H:…`) that the logger **does not read**, so your firmware must print these lines:
+The [firmware](../firmware/README.md) here already does this. For your own receiver: lines of text over USB serial at 115200 baud.
 
 ```
 PKT,<sensor id>,<count>,<temp °C>,<humidity %>,<rssi>,<snr>[,<receiver ms>[,<battery mV>[,<age s>[,<hub id>[,<audio>]]]]]

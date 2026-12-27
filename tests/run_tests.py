@@ -182,6 +182,24 @@ try:
     req(p, "/ota/addtarget?host=127.0.0.1:9&label=Shop", {})
     ok("gateway list", [(t["label"], t["status"]["_ok"]) for t in json.loads(req(p, "/ota/targets")[1])["targets"]] == [("Shop", False)])
 
+    # a WiFi hub reaching the logger through the bridge
+    bp, bdb, link = free_port(), T + "/wifi.db", T + "/wifi-hub"
+    procs.append(subprocess.Popen([sys.executable, ROOT + "/monitor/hub_bridge.py", "hub", "--listen", f"127.0.0.1:{bp}", "--pty-link", link], stdout=open(T + "/bridge.log", "w"), stderr=subprocess.STDOUT))
+    procs.append(subprocess.Popen([sys.executable, ROOT + "/monitor/hive_logger.py", "--db", bdb, "run", "--port", link], stdout=open(T + "/logger2.log", "w"), stderr=subprocess.STDOUT))
+
+    def rows():
+        db = sqlite3.connect(bdb, timeout=5)
+        try:
+            return db.execute("SELECT seq, temp_c FROM readings ORDER BY seq").fetchall()
+        finally:
+            db.close()
+    for i in (1, 2):    # the second time is after the hub lost its connection
+        hub = wait(lambda: socket.create_connection(("127.0.0.1", bp), timeout=5))
+        ok(f"bridge {i}: logger reaches the hub", b"SYNC\n" in listen(hub.fileno(), b"SYNC\n", 15))
+        hub.sendall(f"SYNC,100000\nPKT,{SENSOR},{i},3{i}.5,58.0,-90,7.5,100000,3900,0,{HUB},\n".encode())
+        ok(f"bridge {i}: reading stored", wait(lambda: rows()[-1:] == [(i, 30 + i + 0.5)]))
+        hub.close()
+
     # everything started at once on a new database
     code = f"import sys; sys.path.insert(0, {ROOT + '/monitor'!r}); import hive_logger as L, bee_app_sync as A; L.open_db(sys.argv[1]).close(); A.ensure_columns(sys.argv[1])"
     race = [subprocess.Popen([sys.executable, "-c", code, f"{T}/new{i // 6}.db"], stderr=subprocess.PIPE) for i in range(24)]
@@ -195,7 +213,7 @@ try:
     ok("demo data", [len(h["sensors"]) for h in d["hubs"]] == [3, 3] and d["app"] is False, d)
     req(P2, "/api/remove", {"id": "HS-DE0000000000"})
     ok("remove", sum(len(h["sensors"]) for h in json.loads(req(P2, "/api/data")[1])["hubs"]) == 5)
-    logs = "".join(open(f"{T}/{f}.log").read() for f in ("logger", "monitor", "demo"))
+    logs = "".join(open(f"{T}/{f}.log").read() for f in ("logger", "monitor", "demo", "bridge", "logger2"))
     ok("no errors in the logs", "Traceback" not in logs and "[!]" not in logs, logs)
 finally:
     for x in procs:

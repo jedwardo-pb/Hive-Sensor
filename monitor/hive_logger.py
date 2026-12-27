@@ -30,7 +30,7 @@ DEFAULT_PORT_GLOB = "/dev/serial/by-id/usb-Espressif_*"
 BAUD = termios.B115200
 SYNC_EVERY_S = 600      # re-learn the receiver clock offset this often
 SYNC_TIMEOUT_S = 5      # receiver firmware without SYNC support: fall back to arrival time
-# Sensor audio bands (Hz), matching AUDIO_BAND_EDGES_HZ in sht31_lcd_display.ino
+# Sensor audio bands (Hz), matching CFG_AUDIO_BAND_EDGES in firmware/hive_sensor_fw/config.h
 AUDIO_BAND_EDGES = [100, 200, 300, 400, 500, 700, 1000]
 BACKUP_HOLD_S = 10      # the backup server hub's copy of a reading waits this long for the primary's
 DUPLICATE_WINDOW_S = 600  # same sensor+seq within this long = relayed copy of a reading already stored

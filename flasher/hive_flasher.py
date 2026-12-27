@@ -40,6 +40,7 @@ HUB_BOARDS = {
     "v4": {"name": "Heltec WiFi LoRa 32 V4", "port_kind": "acm"},
     "tbeam": {"name": "LilyGO T-Beam Supreme", "port_kind": "acm"},
     "v3gw": {"name": "Heltec WiFi LoRa 32 V3 (WiFi gateway)", "port_kind": "usb"},
+    "v4gw": {"name": "Heltec WiFi LoRa 32 V4 (WiFi gateway)", "port_kind": "acm"},
 }
 
 
@@ -740,6 +741,7 @@ pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:10
             <option value="v4">Heltec WiFi LoRa 32 V4</option>
             <option value="tbeam">LilyGO T-Beam Supreme</option>
             <option value="v3gw">Heltec WiFi LoRa 32 V3 (WiFi gateway)</option>
+            <option value="v4gw">Heltec WiFi LoRa 32 V4 (WiFi gateway)</option>
           </select></label>
         <span class="pill" id="h_portpill">port…</span>
         <span class="pill" id="h_fwpill">fw…</span>
@@ -830,7 +832,7 @@ function fill(id,list,v){const e=document.getElementById(id),k=JSON.stringify(li
   e.innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">none in the firmware folder</option>';if(v)e.value=v;}
 const BOARD_NOTE={v3:'Flashes over USB (CP2102 / ttyUSB), hands-off.',
   v4:'Native USB (ttyACM).',
-  tbeam:'Native USB (ttyACM). A full flash erases any stored WiFi/role (expected for a fresh format).',v3gw:'Set its WiFi over USB serial afterwards.'};
+  tbeam:'Native USB (ttyACM). A full flash erases any stored WiFi/role (expected for a fresh format).',v3gw:'Set its WiFi over USB serial afterwards.',v4gw:'Set its WiFi over USB serial afterwards.'};
 
 async function setTab(t){
   TAB=t;
